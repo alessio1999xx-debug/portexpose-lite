@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "portexpose-lite"
-version = "0.1.0"
+version = "0.1.1"
 description = "Find Docker Compose ports that publish past UFW: 0.0.0.0 bindings and exposed databases. Read-only."
 readme = "README.md"
 license = "MIT"
@@ -42,7 +42,7 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://py-forge.com/products/portexpose-docker-firewall-auditor?utm_source=pypi&utm_medium=pypi&utm_campaign=portexpose-lite"
+Homepage = "https://py-forge.com/products/portexpose-docker-firewall-auditor?utm_source=pypi&utm_medium=project_page&utm_campaign=portexpose-lite"
 Repository = "https://github.com/alessio1999xx-debug/portexpose-lite"
 
 [project.scripts]

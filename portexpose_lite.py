@@ -2,6 +2,9 @@
 """portexpose-lite: read Docker Compose files and flag published ports.
 
 Read-only. Standard library only. Python 3.8+.
+
+Full version (live docker inspect, DOCKER-USER iptables check, JSON report):
+https://py-forge.com/products/portexpose-docker-firewall-auditor?utm_source=github&utm_medium=cli&utm_campaign=portexpose-lite
 """
 from __future__ import annotations
 
@@ -12,7 +15,12 @@ import re
 import sys
 from typing import Any, Dict, List, Optional, Tuple
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
+
+PRO_URL = (
+    "https://py-forge.com/products/portexpose-docker-firewall-auditor"
+    "?utm_source=github&utm_medium=cli&utm_campaign=portexpose-lite"
+)
 
 # Data-store and Docker API ports treated as sensitive in lite.
 # (Web admin ports such as 8080/3000 are not treated as sensitive here.)
@@ -573,6 +581,8 @@ def build_parser() -> argparse.ArgumentParser:
             "Read Docker Compose files and flag published ports that bind to "
             "0.0.0.0 / ::, including databases and the Docker API. Read-only."
         ),
+        epilog="Full version (docker inspect, DOCKER-USER iptables, JSON):\n" + PRO_URL,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
     )
     p.add_argument("-V", "--version", action="version", version="portexpose-lite %s" % __version__)
     p.add_argument(
