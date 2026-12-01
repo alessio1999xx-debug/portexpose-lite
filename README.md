@@ -1,17 +1,27 @@
 # portexpose-lite: find Docker Compose ports that publish past UFW
 
+[![PyPI](https://img.shields.io/pypi/v/portexpose-lite)](https://pypi.org/project/portexpose-lite/)
+
 portexpose-lite reads one or more Docker Compose files and reports every published port: whether it binds to `0.0.0.0` / `::` (public), to loopback, or to a private/VPN address, and whether it is a sensitive service (PostgreSQL, MySQL/MariaDB, Redis, MongoDB, or the Docker API). It is read-only: it never changes Compose files, containers, or firewall rules. One file, Python 3.8+ standard library only, MIT.
 
 Docker publishes ports through `nat`/`FORWARD` rules that sit in front of UFW's `INPUT` chain, so `ufw status` can say a port is denied while the container is still reachable. Official behaviour: [Docker packet filtering and firewalls](https://docs.docker.com/network/packet-filtering-firewalls/).
 
 Need a live `docker inspect` of running containers, a check of the host `DOCKER-USER` iptables chain, or JSON output? That is the full [PortExpose](https://py-forge.com/products/portexpose-docker-firewall-auditor?utm_source=github&utm_medium=readme&utm_campaign=portexpose-lite) (one-time payment, yours to keep, no subscription). A table later in this README lists what lite does and what the paid tool adds. Or get every PyForge tool, current and future, with the [All-Access Pass](https://py-forge.com/pass?utm_source=github&utm_medium=readme&utm_campaign=portexpose-lite) ($99, one payment).
 
-- Nothing to `pip install` yet (PyPI publishing is not live). Download the one file. No Docker socket, no iptables, no network access.
+- Optional `pip install`, or just download the one file. No Docker socket, no iptables, no network access.
 - Short and long Compose `ports:` syntax, port ranges, `host_ip`, IPv6, and a protocol suffix (`/tcp`, `/udp`).
 - `expose:` is not a published port and is not reported.
-- Exit code `1` when any binding is `HIGH` or `CRITICAL`, so it fits a CI job or a pre-check script.
+- Exit code `1` when any binding is `HIGH` or `CRITICAL`, so it fits a CI job or a pre-check script. After `pip install`, use `portexpose-lite` in place of `python3 portexpose_lite.py`.
 
 ## Install
+
+```bash
+pip install portexpose-lite
+# or: pipx install portexpose-lite
+portexpose-lite --help
+```
+
+Or download the single file (Python 3.8+, stdlib only, no extra packages):
 
 ```bash
 curl -fsSLO https://raw.githubusercontent.com/alessio1999xx-debug/portexpose-lite/main/portexpose_lite.py
