@@ -56,6 +56,64 @@ python3 portexpose_lite.py -f docker-compose.yml
 python3 portexpose_lite.py -f compose.yaml compose.override.yaml
 ```
 
+## Fix what it finds
+
+Most findings are fixed by one change: bind the port to loopback in Compose when only the host (or a reverse proxy on the same host) needs it.
+
+Before (`compose.yaml`):
+
+```yaml
+services:
+  db:
+    image: postgres:16
+    ports:
+      - "5432:5432"
+  app:
+    image: nginx:alpine
+    ports:
+      - "8080:80"
+```
+
+```
+$ portexpose-lite -f compose.yaml
+======================================================================
+ portexpose-lite: Docker Compose published-port report
+======================================================================
+[CRITICAL] db       -> 0.0.0.0:5432  | Sensitive service (PostgreSQL) exposed publicly on wildcard 0.0.0.0:5432
+[HIGH    ] app      -> 0.0.0.0:8080  | Port 8080 exposed publicly on wildcard 0.0.0.0
+======================================================================
+Read-only: no files or firewall rules were changed.
+$ echo $?
+1
+```
+
+After: prefix the host IP.
+
+```yaml
+    ports:
+      - "127.0.0.1:5432:5432"
+...
+    ports:
+      - "127.0.0.1:8080:80"
+```
+
+```
+$ portexpose-lite -f compose.yaml
+======================================================================
+ portexpose-lite: Docker Compose published-port report
+======================================================================
+[SAFE    ] db       -> 127.0.0.1:5432  | Bound strictly to loopback 127.0.0.1:5432
+[SAFE    ] app      -> 127.0.0.1:8080  | Bound strictly to loopback 127.0.0.1:8080
+======================================================================
+Read-only: no files or firewall rules were changed.
+$ echo $?
+0
+```
+
+If another container needs the database, it does not need a published port at all: services on the same Compose network reach each other by service name (`db:5432`). Remove `ports:` for that service.
+
+Run `docker compose up -d` after the change so the new binding takes effect, then re-run portexpose-lite (and, ideally, a port scan from another network).
+
 ## What gets flagged
 
 | Level | Meaning |
